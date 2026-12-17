@@ -38,12 +38,47 @@ function render(){const z=totals(),cash=z.payments+z.fundraising-z.expenses,owed
  $("players").innerHTML=players.map(p=>`<div class="player"><span class="number">#${esc(p.jersey_number)}</span><div style="flex:1"><strong>${esc(p.last_name)}</strong><small>Jersey size ${esc(p.jersey_size||"—")}</small></div><button class="secondary editPlayer" data-id="${p.id}" style="padding:8px 10px;min-height:36px">Edit</button></div>`).join("");
  $("txPlayer").innerHTML='<option value="">Choose player</option>'+players.map(p=>`<option value="${p.id}">${esc(p.last_name)} #${esc(p.jersey_number)}</option>`).join("");
  $("balances").innerHTML=players.map(p=>{const paid=txs.filter(t=>t.kind==="payment"&&t.player_id===p.id).reduce((a,t)=>a+Number(t.amount),0);const due=(z.expenses/Math.max(players.length,1))-(z.fundraising/Math.max(players.length,1))-paid;return `<div class="balance"><span>${esc(p.last_name)} <small>#${esc(p.jersey_number)}</small></span><b class="money">${money(due)}</b></div>`}).join("");
- $("transactions").innerHTML=txs.length?txs.map(t=>`<div class="tx"><div><b>${esc(t.description||t.kind)}</b><small>${esc(t.transaction_date)} · ${esc(t.method||"")} ${t.players?"· "+esc(t.players.last_name):""}</small></div><b class="money">${t.kind==="expense"?"−":"+"}${money(t.amount)}</b></div>`).join(""):'<p class="muted">No transactions yet.</p>';
+ $("transactions").innerHTML=txs.length?txs.map(t=>`<div class="tx"><div style="flex:1"><b>${esc(t.description||t.kind)}</b><small>${esc(t.transaction_date)} · ${esc(t.method||"")} ${t.players?"· "+esc(t.players.last_name):""}</small></div><b class="money">${t.kind==="expense"?"−":"+"}${money(t.amount)}</b><div class="rowActions"><button class="secondary editTx" data-id="${t.id}">Edit</button></div></div>`).join(""):'<p class="muted">No transactions yet.</p>';
  const upcoming=events.filter(e=>e.event_date>=new Date().toISOString().slice(0,10));$("nextEvents").innerHTML=upcoming.length?upcoming.slice(0,3).map(e=>`<div class="event"><div><strong>${esc(e.name)}</strong><small>${esc(e.event_type)} · ${esc(e.event_date)} ${esc(e.event_time||"")}</small></div></div>`).join(""):'No upcoming events added yet.';
- $("events").innerHTML=events.length?events.map(e=>`<div class="panel event"><div><strong>${esc(e.name)}</strong><small>${esc(e.event_type)} · ${esc(e.event_date)} ${esc(e.event_time||"")}</small></div></div>`).join(""):'<p class="muted">No events added yet.</p>';
+ $("events").innerHTML=events.length?events.map(e=>`<div class="panel event"><div style="flex:1"><strong>${esc(e.name)}</strong><small>${esc(e.event_type)} · ${esc(e.event_date)} ${esc(e.event_time||"")}</small></div><div class="rowActions"><button class="secondary editEvent" data-id="${e.id}">Edit</button></div></div>`).join(""):'<p class="muted">No events added yet.</p>';
  document.querySelectorAll(".editPlayer").forEach(b=>b.onclick=()=>editPlayer(b.dataset.id));
+ document.querySelectorAll(".editTx").forEach(b=>b.onclick=()=>editTx(b.dataset.id));
+ document.querySelectorAll(".editEvent").forEach(b=>b.onclick=()=>editEvent(b.dataset.id));
 }
 async function editPlayer(id){const p=players.find(x=>x.id===id);const name=prompt("Last name",p.last_name);if(name===null)return;const size=prompt("Jersey size",p.jersey_size||"");if(size===null)return;const num=prompt("Jersey number",p.jersey_number);if(num===null)return;const r=await sb.from("players").update({last_name:name.trim(),jersey_size:size.trim(),jersey_number:num.trim()}).eq("id",id);if(r.error)alert(r.error.message);else refresh();}
+
+async function editTx(id){
+ const t=txs.find(x=>x.id===id);if(!t)return;
+ const kind=prompt("Type: payment, expense, or fundraiser",t.kind);if(kind===null)return;
+ const k=kind.trim().toLowerCase();if(!["payment","expense","fundraiser"].includes(k)){alert("Type must be payment, expense, or fundraiser.");return}
+ let player_id=null;
+ if(k==="payment"){
+  const choices=players.map((p,i)=>`${i+1}. ${p.last_name} #${p.jersey_number}`).join("\n");
+  const currentIndex=Math.max(0,players.findIndex(p=>p.id===t.player_id))+1;
+  const picked=prompt("Choose the player by entering their list number:\n"+choices,String(currentIndex));if(picked===null)return;
+  const index=Number(picked)-1;if(!Number.isInteger(index)||index<0||index>=players.length){alert("That player number was not found. No changes were made.");return}
+  player_id=players[index].id;
+ }
+ const description=prompt("Description",t.description||"");if(description===null)return;
+ const amount=prompt("Amount in dollars",String(t.amount));if(amount===null)return;
+ if(!Number.isFinite(Number(amount))||Number(amount)<=0){alert("Enter an amount greater than zero.");return}
+ const method=prompt("Payment method (Venmo, PayPal, Cash, Check, Other)",t.method||"Other");if(method===null)return;
+ const date=prompt("Date (YYYY-MM-DD)",t.transaction_date);if(date===null)return;
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(date.trim())){alert("Use the date format YYYY-MM-DD.");return}
+ const r=await sb.from("transactions").update({kind:k,player_id,description:description.trim()||k,amount:Number(amount),method:method.trim(),transaction_date:date.trim()}).eq("id",id);
+ if(r.error)alert(r.error.message);else await refresh();
+}
+async function editEvent(id){
+ const e=events.find(x=>x.id===id);if(!e)return;
+ const name=prompt("Event name",e.name);if(name===null)return;
+ const date=prompt("Date (YYYY-MM-DD)",e.event_date);if(date===null)return;
+ if(!name.trim()||!/^\d{4}-\d{2}-\d{2}$/.test(date.trim())){alert("Enter an event name and date in YYYY-MM-DD format.");return}
+ const time=prompt("Time (24-hour HH:MM, or leave blank)",e.event_time||"");if(time===null)return;
+ if(time.trim()&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(time.trim())){alert("Use 24-hour time, such as 18:30.");return}
+ const type=prompt("Event type (Game, Practice, Tournament, Other)",e.event_type||"Game");if(type===null)return;
+ const r=await sb.from("events").update({name:name.trim(),event_date:date.trim(),event_time:time.trim()||null,event_type:type.trim()||"Other"}).eq("id",id);
+ if(r.error)alert(r.error.message);else await refresh();
+}
 async function addTx(){const kind=$("txType").value,amount=Number($("txAmount").value),player_id=$("txPlayer").value;if(!amount||amount<=0){msg("txmsg","Enter an amount greater than zero.");return}if(kind==="payment"&&!player_id){msg("txmsg","Choose the player who made this payment.");return}
  const u=(await sb.auth.getUser()).data.user;const r=await sb.from("transactions").insert({owner_id:u.id,season_id:season.id,player_id:kind==="payment"?player_id:null,kind,description:$("txDesc").value.trim()||kind,amount,method:$("txMethod").value,transaction_date:new Date().toISOString().slice(0,10)});
  if(r.error){msg("txmsg",r.error.message);return}$("txAmount").value="";$("txDesc").value="";msg("txmsg","Transaction saved.");await refresh();}
