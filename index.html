@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#641f35"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.svg">
+<title>Addison G6 Girls Soccer Manager</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header><div class="crest">A</div><div><h1>Addison G6</h1><p>Girls Soccer Manager</p></div><button id="logout" class="quiet hidden">Sign out</button></header>
+<main>
+<section id="setup" class="panel">
+<h2>Team manager sign in</h2><p class="muted">Private team workspace. Create your admin account the first time you use the app.</p>
+<label>Email<input id="email" type="email" autocomplete="email" placeholder="Your email"></label>
+<label>Password<input id="password" type="password" autocomplete="current-password" placeholder="At least 8 characters"></label>
+<div class="actions"><button id="signin">Sign in</button><button id="signup" class="secondary">Create account</button></div>
+<p id="authmsg" class="notice"></p><p class="tiny">Your account is the administrator. Do not share your login.</p>
+</section>
+<section id="app" class="hidden">
+<nav id="tabs"><button data-tab="dashboard" class="active">Overview</button><button data-tab="roster">Roster</button><button data-tab="finances">Finances</button><button data-tab="schedule">Schedule</button></nav>
+<div id="dashboard" class="tab">
+<div class="welcome"><div><span class="eyebrow">TEAM OVERVIEW</span><h2>Season dashboard</h2><p id="seasonlabel">Current Season</p></div><div class="crest big">A</div></div>
+<div class="stats"><article><span>Team balance</span><strong id="balance">$0.00</strong></article><article><span>Payments outstanding</span><strong id="outstanding">$0.00</strong></article><article><span>Players</span><strong id="playercount">19</strong></article></div>
+<div class="panel"><h3>Season snapshot</h3><div class="line"><span>Player payments received</span><b id="received">$500.00</b></div><div class="line"><span>Expenses</span><b id="expenses">$0.00</b></div><div class="line"><span>Fundraising</span><b id="fundraising">$0.00</b></div></div>
+<div class="panel"><h3>Next events</h3><div id="nextEvents" class="muted">No events added yet.</div></div>
+</div>
+<div id="roster" class="tab hidden"><div class="sectionhead"><div><h2>Team roster</h2><p class="muted">19 players · edit player details anytime</p></div></div><div id="players"></div></div>
+<div id="finances" class="tab hidden"><div class="sectionhead"><div><h2>Team finances</h2><p class="muted">Initial fee: $50 per player · shared costs and fundraising split across 19 players.</p></div></div>
+<div class="stats"><article><span>Payments</span><strong id="fReceived">$500</strong></article><article><span>Expenses</span><strong id="fExpenses">$0</strong></article><article><span>Fundraising</span><strong id="fFundraising">$0</strong></article></div>
+<div class="panel"><h3>Add a transaction</h3><label>Type<select id="txType"><option value="payment">Player payment</option><option value="expense">Team expense</option><option value="fundraiser">Fundraising income</option></select></label>
+<label>Player (for payments)<select id="txPlayer"></select></label><label>Description<input id="txDesc" placeholder="e.g. Initial team fee, tournament entry"></label>
+<div class="two"><label>Amount ($)<input id="txAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00"></label><label>Method<select id="txMethod"><option>Venmo</option><option>PayPal</option><option>Cash</option><option>Check</option><option>Other</option></select></label></div>
+<button id="addTx">Save transaction</button><p id="txmsg" class="notice"></p></div>
+<div class="panel"><h3>Player balances</h3><p class="tiny">A positive amount means still owed. A negative amount means a credit. Shared expenses and fundraising are divided equally among all rostered players.</p><div id="balances"></div></div>
+<div class="panel"><h3>Transaction history</h3><div id="transactions"></div></div></div>
+<div id="schedule" class="tab hidden"><h2>Schedule & results</h2><div class="panel"><h3>Add event</h3><label>Event name<input id="evName" placeholder="Opponent, practice, tournament"></label><div class="two"><label>Date<input id="evDate" type="date"></label><label>Time<input id="evTime" type="time"></label></div><label>Type<select id="evType"><option>Game</option><option>Practice</option><option>Tournament</option><option>Other</option></select></label><button id="addEvent">Add to schedule</button><p id="evmsg" class="notice"></p></div><div id="events"></div></div>
+</section>
+</main>
+<footer>ADDISON · MAROON & GREY <span>Private team manager</span></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script>
+</body></html>

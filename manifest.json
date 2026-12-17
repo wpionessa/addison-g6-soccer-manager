@@ -1,0 +1,16 @@
+{
+  "name": "Addison G6 Girls Soccer Manager",
+  "short_name": "Addison G6",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f5f3f4",
+  "theme_color": "#641f35",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
